@@ -20,7 +20,7 @@ After the call, the workflow processes the conversation, evaluates the lead, upd
 4. **Lead Qualification:** Sarah discusses the customer's budget, preferred location, property type, and buying timeline.
 5. **Post-Call Processing:** Make.com receives call information and processes the extracted data.
 6. **Lead Scoring:** The workflow evaluates the lead and assigns a qualification category.
-7. **CRM Update:** Google Sheets stores and updates lead information.
+7. **Lead Record Update:** Google Sheets stores and updates lead information.
 8. **Sales Notifications:** Gmail sends email alerts based on the lead category.
 
 ## Lead Classification
