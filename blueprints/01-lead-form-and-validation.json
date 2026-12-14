@@ -1,0 +1,512 @@
+{
+  "_note": "Sanitized reference copy of the Make scenario. Connections, webhook, spreadsheet ID, Retell agent ID and phone number are placeholders. Reconnect them after import.",
+  "name": "LPA — 01 — Lead Form & Validation",
+  "flow": [
+    {
+      "id": 1,
+      "module": "typeform:WatchEventsWithResponses",
+      "version": 2,
+      "parameters": {
+        "__IMTHOOK__": "YOUR_TYPEFORM_WEBHOOK"
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "01 — Typeform"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "full_name",
+            "value": "{{1.mappable_answers.full_name}}"
+          },
+          {
+            "name": "phone_number",
+            "value": "{{1.mappable_answers.phone_number}}"
+          },
+          {
+            "name": "email_address",
+            "value": "{{1.mappable_answers.email_address}}"
+          },
+          {
+            "name": "property_type",
+            "value": "{{1.mappable_answers.property_type}}"
+          },
+          {
+            "name": "preferred_area",
+            "value": "{{1.mappable_answers.preferred_area}}"
+          },
+          {
+            "name": "preferred_block",
+            "value": "{{1.mappable_answers.preferred_block}}"
+          },
+          {
+            "name": "budget_pkr",
+            "value": "{{1.mappable_answers.budget_pkr}}"
+          },
+          {
+            "name": "budget_flexible",
+            "value": "{{1.mappable_answers.budget_flexible}}"
+          },
+          {
+            "name": "property_size",
+            "value": "{{1.mappable_answers.property_size}}"
+          },
+          {
+            "name": "bedrooms",
+            "value": "{{1.mappable_answers.bedrooms}}"
+          },
+          {
+            "name": "bathrooms",
+            "value": "{{1.mappable_answers.bathrooms}}"
+          },
+          {
+            "name": "buying_purpose",
+            "value": "{{1.mappable_answers.buying_purpose}}"
+          },
+          {
+            "name": "buying_timeline",
+            "value": "{{1.mappable_answers.buying_timeline}}"
+          },
+          {
+            "name": "payment_method",
+            "value": "{{1.mappable_answers.payment_method}}"
+          },
+          {
+            "name": "additional_requirements",
+            "value": "{{1.mappable_answers.additional_requirements}}"
+          },
+          {
+            "name": "contact_permission",
+            "value": "{{1.mappable_answers.contact_permission}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "02 — Normalize Lead Data"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {
+        "else": 0
+      },
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "03 — Lead Validation Router"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-sheets:filterRows",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": "YOUR_GOOGLE_CONNECTION"
+              },
+              "filter": {
+                "name": "VALID LEAD — Required Fields Complete",
+                "conditions": [
+                  [
+                    {
+                      "a": "full_name",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "phone_number",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "property_type",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "preferred_area",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "budget_pkr",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "buying_purpose",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "buying_timeline",
+                      "o": "exist"
+                    },
+                    {
+                      "a": "contact_permission",
+                      "o": "boolean:istrue"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "limit": "1",
+                "filter": [
+                  [
+                    {
+                      "a": "F",
+                      "b": "{{4.phone_number}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ],
+                "sheetId": "Leads",
+                "sortOrder": "asc",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "tableFirstRow": "A1:ZZ1",
+                "includesHeaders": true,
+                "valueRenderOption": "FORMATTED_VALUE",
+                "dateTimeRenderOption": "FORMATTED_STRING"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 916,
+                  "y": -96,
+                  "name": "04 — Search Existing Lead"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {
+                "else": 1
+              },
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "05 — Duplicate Detection Router"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 10,
+                      "module": "google-sheets:addRow",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": "YOUR_GOOGLE_CONNECTION"
+                      },
+                      "filter": {
+                        "name": "DUPLICATE LEAD",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{7.`__IMTLENGTH__`}}",
+                              "b": "0",
+                              "o": "number:greater"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "mode": "select",
+                        "insertUnformatted": false,
+                        "valueInputOption": "USER_ENTERED",
+                        "insertDataOption": "INSERT_ROWS",
+                        "from": "drive",
+                        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                        "sheetId": "Duplicate Log",
+                        "includesHeaders": true,
+                        "useColumnHeaders": false,
+                        "values": {
+                          "0": "{{7.`2`}}",
+                          "1": "{{now}}",
+                          "2": "{{7.`0`}}",
+                          "3": "{{4.full_name}}",
+                          "4": "{{4.phone_number}}",
+                          "5": "{{4.email_address}}",
+                          "6": "{{7.`2`}}",
+                          "7": "Duplicate — No New Call"
+                        }
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": -300,
+                          "name": "06 — Log Duplicate Lead"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 11,
+                      "module": "google-sheets:addRow",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": "YOUR_GOOGLE_CONNECTION"
+                      },
+                      "filter": {
+                        "name": "NEW LEAD",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{7.`__IMTLENGTH__`}}",
+                              "b": "0",
+                              "o": "number:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "from": "drive",
+                        "mode": "select",
+                        "values": {
+                          "0": "{{1.token}}",
+                          "1": "{{1.submitted_at}}",
+                          "2": "{{1.token}}",
+                          "3": "{{1.event.type}}",
+                          "4": "{{4.full_name}}",
+                          "5": "{{4.phone_number}}",
+                          "6": "{{4.email_address}}",
+                          "7": "{{4.property_type}}",
+                          "8": "{{4.preferred_area}}",
+                          "9": "{{4.preferred_block}}",
+                          "10": "{{4.budget_pkr}}",
+                          "11": "{{4.budget_flexible}}",
+                          "12": "{{4.property_size}}",
+                          "13": "{{4.bedrooms}}",
+                          "14": "{{4.bathrooms}}",
+                          "15": "{{4.buying_purpose}}",
+                          "16": "{{4.buying_timeline}}",
+                          "17": "{{4.payment_method}}",
+                          "18": "{{4.additional_requirements}}",
+                          "19": "{{4.contact_permission}}"
+                        },
+                        "sheetId": "Leads",
+                        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                        "includesHeaders": true,
+                        "insertDataOption": "INSERT_ROWS",
+                        "useColumnHeaders": false,
+                        "valueInputOption": "USER_ENTERED",
+                        "insertUnformatted": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 0,
+                          "name": "07 — Create New Lead Record"
+                        }
+                      }
+                    },
+                    {
+                      "id": 12,
+                      "module": "http:MakeRequest",
+                      "version": 4,
+                      "parameters": {
+                        "tlsType": "",
+                        "apiKeyAccount": "YOUR_RETELL_CONNECTION",
+                        "authenticationType": "apiKeyConnection"
+                      },
+                      "mapper": {
+                        "url": "https://api.retellai.com/v2/create-phone-call",
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ],
+                        "timeout": "40",
+                        "contentType": "json",
+                        "inputMethod": "jsonString",
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "allowRedirects": true,
+                        "stopOnHttpError": true,
+                        "jsonStringBodyContent": "{\n  \"from_number\": \"+1XXXXXXXXXX\",\n  \"to_number\": \"{{4.phone_number}}\",\n  \"override_agent_id\": \"YOUR_RETELL_AGENT_ID\",\n  \"metadata\": {\n    \"lead_id\": \"{{1.token}}\",\n    \"form_response_id\": \"{{1.token}}\",\n    \"source\": \"Typeform\"\n  },\n  \"retell_llm_dynamic_variables\": {\n    \"lead_id\": \"{{1.token}}\",\n    \"full_name\": \"{{4.full_name}}\",\n    \"phone_number\": \"{{4.phone_number}}\",\n    \"email_address\": \"{{4.email_address}}\",\n    \"original_inquiry\": \"\",\n    \"form_response_id\": \"{{1.token}}\",\n    \"lead_source\": \"Typeform\",\n    \"property_type\": \"{{4.property_type}}\",\n    \"preferred_area\": \"{{4.preferred_area}}\",\n    \"preferred_block\": \"{{4.preferred_block}}\",\n    \"budget_pkr\": \"{{4.budget_pkr}}\",\n    \"budget_flexible\": \"{{4.budget_flexible}}\",\n    \"property_size\": \"{{4.property_size}}\",\n    \"bedrooms\": \"{{4.bedrooms}}\",\n    \"bathrooms\": \"{{4.bathrooms}}\",\n    \"buying_purpose\": \"{{4.buying_purpose}}\",\n    \"buying_timeline\": \"{{4.buying_timeline}}\",\n    \"payment_method\": \"{{4.payment_method}}\",\n    \"additional_requirements\": \"{{4.additional_requirements}}\",\n    \"contact_permission\": \"{{4.contact_permission}}\"\n  }\n}",
+                        "requestCompressedContent": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 0,
+                          "name": "08 — Initiate Retell AI Call"
+                        }
+                      }
+                    },
+                    {
+                      "id": 13,
+                      "module": "google-sheets:addRow",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": "YOUR_GOOGLE_CONNECTION"
+                      },
+                      "mapper": {
+                        "from": "drive",
+                        "mode": "select",
+                        "values": {
+                          "0": "to{{1.token}}",
+                          "1": "{{1.token}}",
+                          "2": "{{12.data.call_id}}",
+                          "3": "{{4.full_name}}",
+                          "4": "{{4.phone_number}}"
+                        },
+                        "sheetId": "Call Log",
+                        "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                        "includesHeaders": true,
+                        "insertDataOption": "INSERT_ROWS",
+                        "useColumnHeaders": false,
+                        "valueInputOption": "USER_ENTERED",
+                        "insertUnformatted": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2113,
+                          "y": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": "YOUR_GOOGLE_CONNECTION"
+              },
+              "filter": {
+                "name": "INVALID LEAD — Missing or Incorrect Information",
+                "conditions": [
+                  [
+                    {
+                      "a": "full_name",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "phone_number",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "property_type",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "preferred_area",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "budget_pkr",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "buying_purpose",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "buying_timeline",
+                      "o": "notexist"
+                    },
+                    {
+                      "a": "contact_permission",
+                      "b": "Yes",
+                      "o": "text:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                  "4": "{{4.full_name}}",
+                  "5": "{{4.phone_number}}",
+                  "6": "{{4.email_address}}",
+                  "7": "{{4.property_type}}",
+                  "8": "{{4.preferred_area}}",
+                  "9": "{{4.preferred_block}}",
+                  "10": "{{4.budget_pkr}}",
+                  "11": "{{4.budget_flexible}}",
+                  "12": "{{4.property_size}}",
+                  "13": "{{4.bedrooms}}",
+                  "14": "{{4.bathrooms}}",
+                  "15": "{{4.buying_purpose}}",
+                  "16": "{{4.buying_timeline}}",
+                  "17": "{{4.payment_method}}",
+                  "18": "{{4.additional_requirements}}",
+                  "19": "{{4.contact_permission}}",
+                  "51": "Invalid / Not Eligible for Calling",
+                  "52": "{{1.submitted_at}}"
+                },
+                "sheetId": "Leads",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "useColumnHeaders": false,
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 939,
+                  "y": 161,
+                  "name": "09 — Log Invalid Lead"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com",
+    "notes": []
+  }
+}
