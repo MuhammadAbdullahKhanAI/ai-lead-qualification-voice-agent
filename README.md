@@ -52,6 +52,13 @@ ai-lead-qualification-voice-agent/
 ├── retell/
 │   └── agent-prompt.md
 │
+├── screenshots/
+│   ├── 01-scenario-1-lead-validation.png
+│   ├── 02-scenario-2-post-call-processing.png
+│   ├── 03-google-sheets-lead-record.png
+│   ├── 04-hot-lead-email-notification.png
+│   └── 05-retell-agent-and-end-call-function.png
+│
 ├── LICENSE
 └── README.md
 ```
